@@ -1,0 +1,20 @@
+Run these tools one by one to pre-approve permissions — click "Allow always" on every popup:
+
+1. mcp__gong__get_call_stats with days=7
+2. mcp__gong__list_calls with days=7
+3. mcp__gong__search_transcripts with keywords=["hello"] and days=7
+4. mcp__gong__get_keyword_context with keywords=["hello"] and days=7
+5. mcp__gong__find_topic_trends with keywords=["hello"] and days=30
+6. mcp__gong__get_top_topics with days=30
+7. mcp__gong__find_calls_by_account with account="test" and days=7
+8. mcp__gong__clear_cache with scope="calls"
+9. mcp__salesforce-analytics__get_current_user
+10. mcp__salesforce-analytics__soql_query with query="SELECT Id, Name FROM Account LIMIT 1"
+11. mcp__salesforce-analytics__get_closed_deals with outcome="won" and days=7
+12. mcp__salesforce-analytics__get_closed_deals with outcome="lost" and days=7
+13. mcp__salesforce-analytics__get_stalled_opps with days_no_activity=30
+14. mcp__salesforce-analytics__get_churned_accounts with days=30
+15. mcp__salesforce-analytics__get_renewal_risk with days_until_end=90
+16. mcp__salesforce-analytics__get_account_summary with account_name="test"
+
+Click "Allow always" on every permission popup. This takes about 1 minute and means you will never see permission prompts again.
