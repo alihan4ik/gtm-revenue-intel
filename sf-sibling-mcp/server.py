@@ -48,13 +48,22 @@ def _soql(query: str) -> list:
             "SF_TARGET_ORG is not set. Set it to your Salesforce username "
             "(e.g. you@yourcompany.com) in the MCP server environment."
         )
+    # Suppress sf CLI update-available warnings that print to stderr and can
+    # cause a non-zero exit code even when the query itself succeeds.
+    env = os.environ.copy()
+    env["SF_AUTOUPDATE_DISABLE"] = "true"
+    env["SFDX_AUTOUPDATE_DISABLE"] = "true"   # legacy env var name
+
     result = subprocess.run(
         ["sf", "data", "query", "--query", query, "--target-org", TARGET_ORG, "--json"],
-        capture_output=True, text=True, timeout=60,
+        capture_output=True, text=True, timeout=60, env=env,
     )
-    if result.returncode != 0:
+    # Parse stdout first — sf can exit non-zero due to an update notice while
+    # still returning valid JSON with the actual query result on stdout.
+    try:
+        data = json.loads(result.stdout.strip())
+    except json.JSONDecodeError:
         raise RuntimeError(f"SOQL failed: {result.stderr or result.stdout}")
-    data = json.loads(result.stdout)
     if data.get("status") != 0:
         raise RuntimeError(f"SOQL error: {data.get('message', 'unknown')}")
     return data.get("result", {}).get("records", [])
